@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Canva SRT 3.1",
+  "version": "3.1",
+  "description": "voice, flip",
+  "permissions": [
+    "webRequest",
+    "sidePanel",
+    "downloads",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.canva.com/*",
+    "*://*.vecteezy.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "Mở/Đóng bảng điều khiển video"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.canva.com/design/*"],
+      "js": [
+        "html2canvas.min.js",
+        "content.js"
+      ]
+    }
+  ]
+}

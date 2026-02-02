@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Video Links</title>
+  <meta charset="UTF-8">
+  <style>
+    body { 
+      width: 450px; 
+      font-family: sans-serif; 
+    }
+    textarea {
+      width: 98%;
+      height: 80px;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .secondary-text-display {
+      display: block;
+      margin-top: 5px;
+      font-style: italic;
+      font-size: 20px;
+      color: #ff0000;
+      font-weight: normal;
+    }
+    .options {
+      margin-bottom: 15px; 
+      padding: 10px; 
+      background-color: #f0f0f0; 
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+    button:hover { 
+      background-color: #0056b3; 
+    }
+    #download-all-btn {
+      background-color: #17a2b8;
+    }
+    #download-all-btn:hover {
+       background-color: #117a8b;
+    }
+    /* THÊM MỚI: Style cho nút download JSON */
+    #download-json-btn {
+      background-color: #6f42c1;
+    }
+    #download-json-btn:hover {
+       background-color: #5a32a3;
+    }
+    .slot {
+      border: 1px solid #ddd; 
+      margin-bottom: 10px; 
+      border-radius: 4px; 
+      padding: 10px;
+    }
+    .slot.active {
+      font-size: 18px;
+      border: 3px solid #17a2b8;
+      box-shadow: 0 0 5px rgb(255 0 188 / 50%);
+      background-color: #ccc;
+    }
+    .slot-text {
+      font-weight: bold; 
+      font-size: 18px;
+      margin: 0 0 10px 0; 
+      cursor: pointer;
+    }
+    .video-container { 
+      border-top: 1px dashed #ccc; 
+      padding-top: 10px; 
+    }
+    .video-preview {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        display: block;
+        margin-bottom: 8px;
+        
+        /* Họa tiết ô bàn cờ để lộ nền trong suốt */
+        background-color: #eee; /* Màu nền sáng */
+        background-image: 
+            linear-gradient(45deg, #cbcbcb 25%, transparent 25%, transparent 75%, #cbcbcb 75%, #cbcbcb),
+            linear-gradient(45deg, #cbcbcb 25%, transparent 25%, transparent 75%, #cbcbcb 75%, #cbcbcb);
+        background-size: 16px 16px;
+        background-position: 0 0, 8px 8px;
+        
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    .download-btn { 
+      width: 100%; 
+      padding: 8px; 
+      background-color: #28a745; 
+      color: white; 
+      border: none; 
+      cursor: pointer; 
+      border-radius: 4px;
+    }
+    .external-url-input { 
+      width: 98%; 
+      padding: 5px; 
+      margin-top: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 3px; 
+    }
+    #json-output-container {
+      margin-top: 20px;
+      border-top: 2px solid #007bff;
+      padding-top: 10px;
+    }
+    #json-output {
+      width: 98%;
+      min-height: 100px;
+      background-color: #f4f4f4;
+      border: 1px solid #ddd;
+      padding: 5px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h3>Nhập pass:</h3>
+  <div class="options" style="background: #e9ecef; border-left: 4px solid #007bff;">
+      <h3 style="margin-top:0;">🔐 Cấu hình API</h3>
+      <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+          <input type="password" id="api-password" placeholder="Nhập mật khẩu..." style="flex: 1; padding: 8px;">
+          <button id="login-btn" style="width: auto; margin-bottom: 0;">Đăng nhập</button>
+      </div>
+      <div id="login-status" style="font-size: 12px; color: #666;">Chưa đăng nhập.</div>
+  </div>
+  <h3>Nhập SRT:</h3>
+  <div style="margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between;">
+      <input type="file" id="srt-file-input" accept=".srt" style="font-size: 12px;">
+      <span style="font-size: 11px; color: #666;">(Hỗ trợ .srt)</span>
+  </div>
+  <textarea id="text-input" placeholder="Dán nội dung SRT vào đây..."></textarea>
+  <h3>Nhập SRT ngôn ngữ phụ (tùy chọn):</h3>
+  <textarea id="text-input-secondary" placeholder="Dán nội dung SRT ngôn ngữ phụ vào đây..."></textarea>
+
+  <div style="margin-bottom: 10px;">
+      <label style="cursor: pointer; display: flex; align-items: center; font-size: 14px;">
+          <input type="checkbox" id="merge-srt-checkbox" style="margin-right: 8px;"> 
+          Gộp các dòng dưới 9 giây
+      </label>
+  </div>
+
+  <button id="create-slots-btn" class="create-btn">Tạo Các Kênh</button>
+
+  <div id="dynamic-slots-container"></div>
+
+  <div id="json-output-container">
+    <h3>JSON Output:</h3>
+    <pre id="json-output"></pre>
+  </div>
+
+  <button id="download-all-btn">Tải xuống tất cả video</button>
+  
+  <button id="download-json-btn">Tải xuống JSON từ SRT</button>
+
+  <div id="connection-warning" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 10000; justify-content: center; align-items: center;">
+      <div style="background: #ff4757; color: white; padding: 20px; border-radius: 10px; text-align: center; font-weight: bold; width: 80%; box-shadow: 0 0 20px rgba(0,0,0,0.5); border: 2px solid white;">
+          <div style="font-size: 30px; margin-bottom: 10px;">⚠️</div>
+          <div style="font-size: 16px; line-height: 1.5;">
+              LỖI KẾT NỐI!<br>
+              Hãy <span style="text-decoration: underline;">F5 (Tải lại)</span> trang Canva<br>
+              để tiếp tục làm việc.
+          </div>
+      </div>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
